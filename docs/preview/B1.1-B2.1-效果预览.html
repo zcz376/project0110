@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>B1.1 / B2.1 细节深化 · 效果预览</title>
+<style>
+  :root{
+    --paper:#f7f6f2; --card:#fffefb; --ink:#17171a; --ink2:#55544f; --ink3:#8b8a84;
+    --line:#e6e3dc; --accent:#5b5bd6; --accent-soft:#eeeefb;
+    --ok:#2f855a; --ok-bg:#e8f5ec; --warn:#b7791f; --warn-bg:#fbf3e2;
+    --bad:#c05621; --bad-bg:#fdeee5; --info:#2b6cb0; --info-bg:#e8f1fa;
+    --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.55;padding:32px 20px 80px}
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* 页头 */
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+  h1{font-size:26px;letter-spacing:-.4px}
+  .top p{color:var(--ink2);font-size:13.5px;margin-top:6px}
+  .badge{display:inline-block;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);border:1px solid #d8d8f5}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .meta span{font-size:11.5px;color:var(--ink3);font-family:var(--mono);
+    background:#efece5;padding:3px 9px;border-radius:6px}
+  .notice{background:var(--warn-bg);border:1px solid #f0dfb8;color:#7a5610;
+    font-size:12.5px;padding:9px 14px;border-radius:8px;margin:16px 0 22px}
+
+  /* 标签页 */
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:24px}
+  .tab{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--ink2);
+    font-size:14px;font-weight:600;padding:11px 18px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--ink)}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+  .panel{display:none}
+  .panel.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* 通用块 */
+  h2{font-size:19px;margin-bottom:4px}
+  h2 .no{color:var(--accent);font-family:var(--mono);font-size:14px;margin-right:8px}
+  .sub{color:var(--ink2);font-size:12.5px;margin-bottom:18px}
+  h3{font-size:14.5px;margin:26px 0 10px;display:flex;align-items:center;gap:8px}
+  h3::before{content:"";width:3px;height:14px;background:var(--accent);border-radius:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+    box-shadow:0 1px 2px rgba(20,18,14,.03)}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:8px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+  .kpi .lab{font-size:12px;color:var(--ink2)}
+  .kpi .val{font-size:29px;font-weight:700;letter-spacing:-1px;margin:5px 0 2px}
+  .kpi .hint{font-size:11px;color:var(--ink3)}
+  .kpi.a .val{color:var(--accent)} .kpi.w .val{color:var(--warn)} .kpi.b .val{color:var(--bad)} .kpi.g .val{color:var(--ok)}
+
+  /* 字段填充条 */
+  .bars{display:flex;flex-direction:column;gap:9px}
+  .bar{display:grid;grid-template-columns:130px 1fr 74px;align-items:center;gap:12px;font-size:12.5px}
+  .bar .name{font-family:var(--mono);color:var(--ink2);font-size:11.5px}
+  .track{height:11px;background:#eceae3;border-radius:6px;overflow:hidden}
+  .fill{height:100%;border-radius:6px;background:var(--ok);transition:width .6s ease}
+  .fill.low{background:var(--warn)} .fill.vlow{background:var(--bad)}
+  .bar .pct{text-align:right;font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+  .legend{display:flex;gap:16px;font-size:11.5px;color:var(--ink2);margin-top:14px;flex-wrap:wrap}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}
+  th{color:var(--ink3);font-weight:600;font-size:11px;letter-spacing:.3px;text-transform:uppercase}
+  tbody tr:hover{background:#faf9f4}
+  td.mono,th.mono{font-family:var(--mono);font-size:11.5px}
+  .pill{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .pill.ok{background:var(--ok-bg);color:var(--ok)}
+  .pill.warn{background:var(--warn-bg);color:var(--warn)}
+  .pill.bad{background:var(--bad-bg);color:var(--bad)}
+  .pill.info{background:var(--info-bg);color:var(--info)}
+  .pill.gray{background:#eeeae1;color:var(--ink2)}
+
+  /* 洞察提示 */
+  .insight{background:var(--info-bg);border:1px solid #cfe0f0;border-radius:10px;
+    padding:14px 16px;font-size:12.8px;color:#1f4e79;margin:14px 0}
+  .insight b{color:#173a5e}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  .split .box{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+  .split .box .t{font-size:11.5px;color:var(--ink3);margin-bottom:6px}
+  .split .box .n{font-size:22px;font-weight:700}
+
+  /* B2.1 前后对比 */
+  .compare{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:stretch;margin-bottom:8px}
+  .side{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .side.after{border-color:#cfcff2;background:linear-gradient(180deg,#fbfbff,#fffefb)}
+  .side h4{font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .arrow{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:24px}
+  .filetag{font-family:var(--mono);font-size:11px;color:var(--accent);background:var(--accent-soft);
+    padding:2px 7px;border-radius:5px}
+  .side ul{list-style:none;font-size:12.3px;color:var(--ink2)}
+  .side li{padding:5px 0;border-bottom:1px dashed var(--line)}
+  .side li:last-child{border-bottom:0}
+  .side li b{color:var(--ink)}
+  .dup{background:var(--bad-bg);color:var(--bad);font-family:var(--mono);font-size:10.5px;
+    padding:1px 6px;border-radius:4px;margin-left:6px}
+
+  /* 分类 */
+  .cats{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 14px}
+  .cat{font-size:11.5px;padding:5px 11px;border-radius:7px;border:1px solid var(--line);
+    background:#fff;cursor:pointer;color:var(--ink2);transition:.15s}
+  .cat:hover{border-color:#cfcff2}
+  .cat.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .cat .c{opacity:.7;font-family:var(--mono);margin-left:4px}
+
+  /* 搜索 */
+  .searchbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .searchbar input{flex:1;min-width:220px;padding:10px 13px;border:1px solid var(--line);border-radius:8px;
+    font-size:13px;background:#fff;font-family:inherit;outline:none}
+  .searchbar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .res{background:#fff;border:1px solid var(--line);border-radius:9px;padding:13px 15px;font-size:12.8px;min-height:52px}
+  .res .q{font-family:var(--mono);color:var(--accent);font-size:12px}
+  .res .arrow2{color:var(--ink3);margin:0 8px}
+  .res .canon{font-weight:700}
+  .res .why{color:var(--ink2);font-size:12px;margin-top:6px}
+  .res.amb{background:var(--warn-bg);border-color:#f0dfb8}
+  .res.nf{background:var(--bad-bg);border-color:#f4d5c2}
+
+  pre{background:#1e1e22;color:#e8e6df;border-radius:10px;padding:16px 18px;overflow:auto;
+    font-family:var(--mono);font-size:11.5px;line-height:1.6}
+  pre .k{color:#9cdcfe} pre .s{color:#ce9178} pre .c{color:#6a9955} pre .n{color:#b5cea8}
+  .foot{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--ink3)}
+  @media(max-width:760px){.compare{grid-template-columns:1fr}.arrow{transform:rotate(90deg);padding:4px 0}.split{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>细节深化 · 效果预览 <span class="badge">原型示意</span></h1>
+      <p>基于当前代码与演练数据的真实统计，预览 B1.1 数据质量看板与 B2.1 统一术语词典的落地形态。</p>
+      <div class="meta">
+        <span>代码基线 074982e</span><span>standards.mock.json · 123 条</span>
+        <span>fiber-aliases.ts · 32 别名</span><span>interpret.ts · REPLACERS 40 词</span>
+      </div>
+    </div>
+  </div>
+  <div class="notice">⚠ 数据均为演练数据（MOCK），非真实标准；本页仅展示功能效果，不可作为检验判定依据。</div>
+
+  <div class="tabs">
+    <button class="tab on" data-p="p1">B1.1 数据质量看板</button>
+    <button class="tab" data-p="p2">B2.1 统一术语词典</button>
+  </div>
+
+  <!-- ========== B1.1 ========== -->
+  <section id="p1" class="panel on">
+    <h2><span class="no">B1.1</span>数据质量看板</h2>
+    <p class="sub">一屏呈现数据规模、字段完整度、路线缺口与版本状态，让演练数据的边界可见、可管。</p>
+
+    <div class="kpis">
+      <div class="kpi a"><div class="lab">标准条目</div><div class="val">123</div><div class="hint">数据文件总行数</div></div>
+      <div class="kpi g"><div class="lab">三步齐全组合</div><div class="val">26</div><div class="hint">共 49 个纤维组合</div></div>
+      <div class="kpi b"><div class="lab">真实缺步组合</div><div class="val">7</div><div class="hint">非纯纺、确有环节缺失</div></div>
+      <div class="kpi w"><div class="lab">待核 / 已换版</div><div class="val">9</div><div class="hint">6 待核 · 3 已换版</div></div>
+    </div>
+
+    <h3>字段填充率</h3>
+    <div class="card">
+      <div class="bars" id="bars"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--ok)"></i>完整（≥90%）</span>
+        <span><i class="dot" style="background:var(--warn)"></i>部分填充（30–60%）</span>
+        <span><i class="dot" style="background:var(--bad)"></i>严重不足（&lt;30%）</span>
+      </div>
+      <div class="insight">
+        <b>关键发现：</b>11 个核心字段 100% 填充，但 <b>excludes 仅 4.9%（6/123）、reagent 30.1%（37/123）、notes 39%（48/123）</b>。
+        这三项正是「不适用提醒」「试剂选型」「限制说明」的依据来源——补齐它们能直接提升一线用户最看重的「查得到、说得清」。
+      </div>
+    </div>
+
+    <h3>路线缺口 · 口径校正</h3>
+    <div class="card">
+      <div class="insight" style="margin-top:0">
+        <b>PRD 中的「23 组缺步」需要拆分：</b>按 <code>path_step</code> 原始统计有 23 组缺少定量环节，
+        但其中 <b>16 组是纯纺（单一成分），本就无需溶解法定量</b>——界面已正确显示「纯纺无需定量」。
+        <b>真正存在环节缺口的是 7 组混纺</b>，应优先补数据。
+      </div>
+      <div class="split">
+        <div class="box"><div class="t">纯纺 · 无需定量（已正确处理）</div><div class="n" style="color:var(--ok)">16 组</div>
+          <div style="font-size:11.5px;color:var(--ink3);margin-top:6px">棉 / 涤 / 羊毛 / 羊绒 / 粘胶 / 麻 / 蚕丝 …</div></div>
+        <div class="box"><div class="t">混纺 · 真实缺步（建议优先补齐）</div><div class="n" style="color:var(--bad)">7 组</div>
+          <div style="font-size:11.5px;color:var(--ink3);margin-top:6px">多为缺「定性 + 标识判定」，仅有定量条目</div></div>
+      </div>
+      <table style="margin-top:14px" id="gapTable">
+        <thead><tr><th>纤维组合</th><th>缺失环节</th><th>已有环节</th><th>建议动作</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3>版本状态清单</h3>
+    <div class="card">
+      <table id="statusTable">
+        <thead><tr><th>编号</th><th>纤维组合</th><th>环节</th><th>方法</th><th>标准号</th><th>状态</th><th>建议</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ========== B2.1 ========== -->
+  <section id="p2" class="panel">
+    <h2><span class="no">B2.1</span>统一术语词典</h2>
+    <p class="sub">把分散在两处代码的术语映射合并为单一数据源，按五类管理，消除重复定义与口径漂移。</p>
+
+    <h3>改造前后对比</h3>
+    <div class="compare">
+      <div class="side">
+        <h4>改造前 · 两套映射并存</h4>
+        <ul>
+          <li><b>interpret.ts / REPLACERS</b><br>40 个学名→简称规则（如 <span class="mono">聚酯纤维|涤纶 → 涤</span>）</li>
+          <li><b>fiber-aliases.ts / ALIASES</b><br>32 个别名（商品名 / 历史叫法 / 歧义词 / 非纤维）</li>
+          <li><b>重叠 6 词</b><span class="dup">天丝</span><span class="dup">尼龙</span><span class="dup">开司米</span><span class="dup">人造丝</span><span class="dup">醋酸纤维</span><span class="dup">cashmere</span></li>
+          <li style="color:var(--bad)">新增别名需改代码、重新构建；两处规则易不一致</li>
+        </ul>
+      </div>
+      <div class="arrow">→</div>
+      <div class="side after">
+        <h4>改造后 · 单一数据源 <span class="filetag">fiber-terms.json</span></h4>
+        <ul>
+          <li><b>五类分区管理</b><br>学名 / 简称 / 商品名 / 歧义词 / 非纤维词</li>
+          <li><b>去重合并</b><br>40 + 32 − 6 重复 = <b>66 个唯一词条</b>，一处定义</li>
+          <li><b>数据驱动</b><br>新增术语只改 JSON，不改代码、不重新构建逻辑</li>
+          <li style="color:var(--ok)">歧义词强制追问、非纤维词主动纠正，规则统一复用</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>术语查询演示</h3>
+    <p class="sub" style="margin-bottom:10px">输入任一术语，查看统一词典如何解析（含商品名、歧义词、非纤维词）。</p>
+    <div class="searchbar">
+      <input id="termInput" placeholder="试试：莱卡 / 冰丝 / 雪纺 / 的确良 / 涤纶 / 竹纤维" />
+    </div>
+    <div class="res" id="termResult">输入术语查看解析结果，例如 <span class="q">莱卡</span>。</div>
+
+    <h3>统一词典分类预览</h3>
+    <div class="card">
+      <div class="cats" id="cats"></div>
+      <table id="termTable">
+        <thead><tr><th>术语</th><th>类别</th><th>归一目标</th><th>处理规则</th><th>来源</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3>目标数据结构</h3>
+    <pre><span class="c">// src/data/fiber-terms.json（schemaVersion: 1）</span>
+{
+  <span class="k">"schemaVersion"</span>: <span class="n">1</span>,
+  <span class="k">"terms"</span>: [
+    {
+      <span class="k">"canonical"</span>: <span class="s">"涤"</span>,
+      <span class="k">"fullName"</span>: <span class="s">"聚酯纤维"</span>,
+      <span class="k">"aliases"</span>: [
+        { <span class="k">"term"</span>: <span class="s">"涤纶"</span>,   <span class="k">"kind"</span>: <span class="s">"short"</span> },
+        { <span class="k">"term"</span>: <span class="s">"的确良"</span>, <span class="k">"kind"</span>: <span class="s">"legacy"</span> },
+        { <span class="k">"term"</span>: <span class="s">"莱卡"</span>,   <span class="k">"kind"</span>: <span class="s">"trade"</span>, <span class="k">"note"</span>: <span class="s">"莱卡是氨纶商品名"</span> }
+      ]
+    },
+    {
+      <span class="k">"canonical"</span>: <span class="s">null</span>,
+      <span class="k">"kind"</span>: <span class="s">"ambiguous"</span>,
+      <span class="k">"term"</span>: <span class="s">"冰丝"</span>,
+      <span class="k">"choices"</span>: [<span class="s">"粘胶"</span>, <span class="s">"涤"</span>],
+      <span class="k">"note"</span>: <span class="s">"冰丝常指粘胶，也可能是涤纶"</span>
+    },
+    {
+      <span class="k">"kind"</span>: <span class="s">"not-fiber"</span>,
+      <span class="k">"term"</span>: <span class="s">"雪纺"</span>,
+      <span class="k">"note"</span>: <span class="s">"雪纺是织法/面料，不是纤维"</span>
+    }
+  ]
+}</pre>
+    <div class="insight">
+      <b>落地要点：</b>词典加载后，<code>resolveAliases()</code> 与 <code>normalize()</code>（interpret.ts）统一从此数据源生成，
+      搜索框、AI 解析、候选推荐共用同一份映射；新增术语只需维护 JSON，并纳入 B2.4 覆盖度度量。
+    </div>
+  </section>
+
+  <div class="foot">
+    效果预览 v1 · 2026-12-14 · 数据来源：项目代码基线与 standards.mock.json 真实统计 · 配套文档：细节深化建议-纤检助手-v1.1.md
+  </div>
+</div>
+
+<script>
+/* ---------- 标签切换 ---------- */
+document.querySelectorAll('.tab').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(b){b.classList.remove('on')});
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on')});
+    btn.classList.add('on');
+    document.getElementById(btn.dataset.p).classList.add('on');
+  });
+});
+
+/* ---------- B1.1 字段填充率（真实统计） ---------- */
+var fields=[
+  ['fiber_combo',123],['components',123],['stage',123],['method',123],
+  ['standard_no',123],['standard_year',123],['standard_title',123],
+  ['status',123],['source',123],['path_step',123],['id',123],
+  ['notes',48],['reagent',37],['excludes',6]
+];
+var bars=document.getElementById('bars');
+fields.forEach(function(f){
+  var pct=Math.round(f[1]/123*100);
+  var cls=pct>=90?'':(pct>=30?'low':'vlow');
+  var row=document.createElement('div');row.className='bar';
+  row.innerHTML='<span class="name">'+f[0]+'</span>'+
+    '<span class="track"><span class="fill '+cls+'" style="width:0" data-w="'+pct+'"></span></span>'+
+    '<span class="pct">'+f[1]+'/123 · '+pct+'%</span>';
+  bars.appendChild(row);
+});
+requestAnimationFrame(function(){
+  setTimeout(function(){
+    document.querySelectorAll('.fill').forEach(function(el){el.style.width=el.dataset.w+'%'});
+  },80);
+});
+
+/* ---------- B1.1 真实缺步 7 组 ---------- */
+var gaps=[
+  ['丙纶/涤','定性、标识判定','定量'],['棉/涤','定性、标识判定','定量'],
+  ['棉/粘胶','定性、标识判定','定量'],['氯纶/棉','定性、标识判定','定量'],
+  ['维纶/棉','定性、标识判定','定量'],['羊毛/羊绒','定量、标识判定','定性'],
+  ['莱赛尔/麻','定性、标识判定','定量']
+];
+var gb=document.querySelector('#gapTable tbody');
+gaps.forEach(function(g){
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td><b>'+g[0]+'</b></td>'+
+    '<td><span class="pill bad">'+g[1]+'</span></td>'+
+    '<td><span class="pill ok">'+g[2]+'</span></td>'+
+    '<td style="color:var(--ink2)">补缺失环节的演练条目</td>';
+  gb.appendChild(tr);
+});
+
+/* ---------- B1.1 待核/已换版 9 条 ---------- */
+var statusRows=[
+  ['S-007','羊绒/羊毛','定性','显微镜法','FZ/T 9101','待核','核对版本后引用'],
+  ['S-020','氨纶/棉','定量','二甲基甲酰胺法','GB/T 9207','待核','核对版本后引用'],
+  ['S-034','醋酯/涤','定性','溶解法','FZ/T 9103','已换版','标注替代标准号'],
+  ['S-035','醋酯/涤','定量','苯甲醇法','GB/T 9208','已换版','标注替代标准号'],
+  ['S-037','丙纶/涤','定量','环己酮法','GB/T 9209','待核','核对版本后引用'],
+  ['S-040','维纶/棉','定量','甲酸法','GB/T 9205','待核','核对版本后引用'],
+  ['S-085','腈/棉','定量','硫酸法','GB/T 9201','待核','核对版本后引用'],
+  ['S-086','羊绒/羊毛','定量','化学溶解法','GB/T 9211','已换版','标注替代标准号'],
+  ['S-087','涤/粘胶','定量','苯酚/四氯乙烷法','GB/T 9210','待核','核对版本后引用']
+];
+var sb=document.querySelector('#statusTable tbody');
+statusRows.forEach(function(r){
+  var pill=r[5]==='已换版'?'<span class="pill bad">已换版</span>':'<span class="pill warn">待核</span>';
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td class="mono">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td>'+
+    '<td class="mono">'+r[4]+'</td><td>'+pill+'</td><td style="color:var(--ink2)">'+r[6]+'</td>';
+  sb.appendChild(tr);
+});
+
+/* ---------- B2.1 统一词典数据 ---------- */
+var terms=[
+  {t:'涤纶',k:'简称',to:'涤',rule:'学名→简称，统一归一',src:'REPLACERS'},
+  {t:'pet',k:'简称',to:'涤',rule:'英文缩写归一',src:'REPLACERS'},
+  {t:'的确良',k:'历史叫法',to:'涤',rule:'直接替换 + 解释对应关系',src:'ALIASES'},
+  {t:'索罗那',k:'商品名',to:'涤',rule:'PTT 商品名，按聚酯走',src:'ALIASES'},
+  {t:'莱卡',k:'商品名',to:'氨纶',rule:'商品名归一',src:'ALIASES'},
+  {t:'天丝',k:'商品名',to:'莱赛尔',rule:'去重后单一定义',src:'两处合并'},
+  {t:'尼龙',k:'历史叫法',to:'锦纶',rule:'去重后单一定义',src:'两处合并'},
+  {t:'开司米',k:'历史叫法',to:'羊绒',rule:'去重后单一定义',src:'两处合并'},
+  {t:'人造丝',k:'历史叫法',to:'粘胶',rule:'去重后单一定义',src:'两处合并'},
+  {t:'醋酸纤维',k:'历史叫法',to:'醋酯',rule:'去重后单一定义',src:'两处合并'},
+  {t:'cashmere',k:'历史叫法',to:'羊绒',rule:'去重后单一定义',src:'两处合并'},
+  {t:'冰丝',k:'歧义词',to:'粘胶 / 涤',rule:'不猜测，强制追问选择',src:'ALIASES'},
+  {t:'竹纤维',k:'歧义词',to:'粘胶 / 莱赛尔',rule:'不猜测，强制追问选择',src:'ALIASES'},
+  {t:'牛奶丝',k:'歧义词',to:'牛奶蛋白纤维 / 涤',rule:'不猜测，强制追问选择',src:'ALIASES'},
+  {t:'雪纺',k:'非纤维词',to:'—',rule:'主动纠正：是织法不是纤维',src:'ALIASES'},
+  {t:'珊瑚绒',k:'非纤维词',to:'—',rule:'主动纠正：面料结构',src:'ALIASES'},
+  {t:'蕾丝',k:'非纤维词',to:'—',rule:'主动纠正：织法',src:'ALIASES'},
+  {t:'山羊绒',k:'学名',to:'羊绒',rule:'学名→简称',src:'REPLACERS'}
+];
+function pillFor(k){
+  var m={'学名':'info','简称':'info','商品名':'ok','历史叫法':'gray','歧义词':'warn','非纤维词':'bad'};
+  return '<span class="pill '+(m[k]||'gray')+'">'+k+'</span>';
+}
+var cats=['全部','学名','简称','商品名','历史叫法','歧义词','非纤维词'];
+var catsBox=document.getElementById('cats');
+cats.forEach(function(c,i){
+  var b=document.createElement('button');b.className='cat'+(i===0?' on':'');
+  b.textContent=c;
+  b.onclick=function(){
+    document.querySelectorAll('.cat').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');renderTerms(c);
+  };
+  catsBox.appendChild(b);
+});
+function renderTerms(filter){
+  var tb=document.querySelector('#termTable tbody');tb.innerHTML='';
+  terms.filter(function(x){return filter==='全部'||x.k===filter}).forEach(function(x){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><b>'+x.t+'</b></td><td>'+pillFor(x.k)+'</td><td>'+x.to+'</td>'+
+      '<td style="color:var(--ink2)">'+x.rule+'</td>'+
+      '<td><span class="filetag" style="font-size:10px">'+x.src+'</span></td>';
+    tb.appendChild(tr);
+  });
+}
+renderTerms('全部');
+
+/* ---------- B2.1 查询演示 ---------- */
+var index={};
+terms.forEach(function(x){index[x.t.toLowerCase()]=x});
+var extra={'摇粒绒':{t:'摇粒绒',k:'非纤维词',to:'—',rule:'主动纠正：面料结构'},
+  '法兰绒':{t:'法兰绒',k:'非纤维词',to:'—',rule:'主动纠正：织法'},
+  '网纱':{t:'网纱',k:'非纤维词',to:'—',rule:'主动纠正：织法'},
+  '人造棉':{t:'人造棉',k:'历史叫法',to:'粘胶',rule:'直接替换 + 解释'},
+  '竹炭纤维':{t:'竹炭纤维',k:'歧义词',to:'粘胶 / 莱赛尔',rule:'不猜测，强制追问'},
+  'coolmax':{t:'酷美',k:'商品名',to:'涤',rule:'商品名归一'},
+  'lycra':{t:'莱卡',k:'商品名',to:'氨纶',rule:'商品名归一'},
+  'nylon':{t:'尼龙',k:'历史叫法',to:'锦纶',rule:'直接替换 + 解释'},
+  'tencel':{t:'天丝',k:'商品名',to:'莱赛尔',rule:'商品名归一'}};
+Object.keys(extra).forEach(function(k){index[k]=extra[k]});
+var input=document.getElementById('termInput'),out=document.getElementById('termResult');
+function lookup(){
+  var q=input.value.trim();
+  if(!q){out.className='res';out.innerHTML='输入术语查看解析结果，例如 <span class="q">莱卡</span>。';return}
+  var hit=index[q.toLowerCase()];
+  if(!hit){
+    out.className='res';
+    out.innerHTML='<span class="q">'+q+'</span><span class="arrow2">→</span>'+
+      '<span style="color:var(--ink3)">词典未收录，按原文搜索对照台数据</span>'+
+      '<div class="why">这是 B2.4 覆盖度度量要采集的「未识别术语」，可纳入后续补充。</div>';
+    return;
+  }
+  if(hit.k==='歧义词'){
+    out.className='res amb';
+    out.innerHTML='<span class="q">'+q+'</span><span class="arrow2">→</span>'+
+      '<span class="pill warn">歧义词</span> <b>不自动归一</b>'+
+      '<div class="why">请确认是 <b>'+hit.to+'</b> 中的哪一种，再按对应料子给方法和限制。</div>';
+  }else if(hit.k==='非纤维词'){
+    out.className='res nf';
+    out.innerHTML='<span class="q">'+q+'</span><span class="arrow2">→</span>'+
+      '<span class="pill bad">非纤维词</span> <b>主动纠正</b>'+
+      '<div class="why">'+hit.rule+'，请按吊牌上的纤维成分查询。</div>';
+  }else{
+    out.className='res';
+    out.innerHTML='<span class="q">'+q+'</span><span class="arrow2">→</span>'+
+      '<span class="canon">'+hit.to+'</span> '+pillFor(hit.k)+
+      '<div class="why">'+hit.rule+'。</div>';
+  }
+}
+input.addEventListener('input',lookup);
+</script>
+</body>
+</html>
